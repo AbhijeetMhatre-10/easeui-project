@@ -16,8 +16,9 @@ const ComponentDemo = ({ children, code }: ComponentDemoProps) => {
       <div className="flex items-center justify-between px-4 py-2 border-b border-gray-200 bg-gray-50">
         <span className="text-sm font-medium text-gray-700">Preview</span>
         <button
+          type="button"
           onClick={() => setIsCodeVisible(!isCodeVisible)}
-          className="flex items-center gap-1 px-3 py-1 text-sm bg-gray-100 hover:bg-gray-200 rounded transition-colors"
+          className="flex items-center gap-1 rounded px-3 py-1 text-sm bg-gray-100! text-gray-700! transition-colors hover:bg-gray-200! hover:text-gray-700!"
         >
           <Code size={14} />
           {isCodeVisible ? "Hide Code" : "View Code"}
