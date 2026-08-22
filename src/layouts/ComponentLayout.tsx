@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router";
-import { Menu } from "lucide-react";
+import { Menu, X } from "lucide-react";
 
 type Props = {};
 
@@ -22,27 +22,49 @@ const ComponentLayout = ({}: Props) => {
   ];
 
   return (
-    <div className="flex min-h-screen text-gray-900">
+    <div className="flex min-h-screen min-w-0 overflow-x-hidden bg-(--bg-color) text-(--text-color)">
+      {sidebarOpen && (
+        <button
+          type="button"
+          aria-label="Close components menu"
+          onClick={() => setSidebarOpen(false)}
+          className="fixed inset-x-0 bottom-0 top-16 z-30 bg-black/25 md:hidden"
+        />
+      )}
       <aside
         className={`
-          w-64 p-6 flex flex-col
-          border-r border-gray-200
-          fixed md:static top-0 left-0 h-full z-20
+          fixed left-0 top-16 z-40 flex h-[calc(100vh-4rem)] w-[min(18rem,85vw)] max-w-full flex-col
+          overflow-y-auto border-r border-(--border-color) bg-(--bg-color) p-5
           transform ${sidebarOpen ? "translate-x-0" : "-translate-x-full"} 
           transition-transform duration-300 ease-in-out
-          md:translate-x-0
+          md:static md:h-screen md:w-64 md:shrink-0 md:translate-x-0
         `}
       >
-        <h2 className="text-md font-bold mb-6">Components</h2>
-        <ul className="flex flex-col gap-2">
+        <div className="mb-7 flex items-center justify-between">
+          <h2 className="text-sm font-semibold uppercase tracking-wider text-(--muted-text-color)">
+            Components
+          </h2>
+          <button
+            type="button"
+            aria-label="Close components menu"
+            onClick={() => setSidebarOpen(false)}
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-(--muted-text-color) transition-colors hover:bg-(--card-bg) hover:text-(--text-color) md:hidden"
+          >
+            <X size={19} />
+          </button>
+        </div>
+        <ul className="flex flex-col gap-1">
           {components.map((item) => (
             <li
-              onClick={() => navigate(item.toLowerCase())}
+              onClick={() => {
+                setSidebarOpen(false);
+                navigate(item.toLowerCase());
+              }}
               key={item}
-              className={`cursor-pointer hover:text-black text-md hover:translate-x-1 transition-all duration-200 ease-in-out ${
+              className={`cursor-pointer rounded-lg px-3 py-2 text-sm transition-colors duration-200 ${
                 location.pathname === `/components/${item.toLowerCase()}`
-                  ? "text-black"
-                  : "text-gray-400"
+                  ? "bg-(--card-bg) font-medium text-(--primary-color)"
+                  : "text-(--muted-text-color) hover:bg-(--card-bg) hover:text-(--text-color)"
               }`}
             >
               {item}
@@ -51,9 +73,12 @@ const ComponentLayout = ({}: Props) => {
         </ul>
       </aside>
 
-      <div className="flex-1 ml-10 overflow-auto h-screen p-6">
+      <div className="min-w-0 flex-1 overflow-auto p-4 sm:p-6 md:h-screen md:p-8">
         <button
-          className="md:hidden mb-4 text-gray-700"
+          type="button"
+          aria-label="Open components menu"
+          aria-expanded={sidebarOpen}
+          className="mb-5 flex h-9 w-9 items-center justify-center rounded-lg text-(--muted-text-color) transition-colors hover:bg-(--card-bg) hover:text-(--text-color) md:hidden"
           onClick={() => setSidebarOpen(!sidebarOpen)}
         >
           <Menu size={24} />

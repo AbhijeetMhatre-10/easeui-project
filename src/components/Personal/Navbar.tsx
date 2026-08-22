@@ -1,65 +1,111 @@
 import { toggleTheme } from "@/features/ThemeSlice";
-import { Moon, Search, Sun } from "lucide-react";
+import { Menu, Moon, Search, Sun, X } from "lucide-react";
+import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router";
 
 const Navbar = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { mode } = useSelector(
     (state: { theme: { mode: string } }) => state.theme
   );
   console.log("this is theme->", mode);
 
+  const handleComponentsNavigation = () => {
+    setIsMenuOpen(false);
+    navigate("components/button");
+  };
+
+  const searchBar = (
+    <div className="flex w-full items-center rounded-lg border border-(--border-color) bg-(--card-bg) px-3 py-2 transition-colors focus-within:border-(--primary-color) focus-within:ring-2 focus-within:ring-(--primary-color)/15">
+      <Search size={17} className="shrink-0 text-(--muted-text-color)" />
+      <input
+        type="text"
+        placeholder="Search components"
+        aria-label="Search components"
+        className="ml-2 min-w-0 flex-1 bg-transparent text-sm text-(--text-color) outline-none placeholder:text-(--muted-text-color)"
+      />
+    </div>
+  );
+
+  const themeButton = (
+    <button
+      type="button"
+      aria-label={mode === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+      onClick={() => dispatch(toggleTheme())}
+      className="flex h-9 w-9 items-center justify-center rounded-lg text-(--muted-text-color) transition-colors hover:bg-(--bg-color) hover:text-(--text-color)"
+    >
+      {mode === "dark" ? (
+        <Sun size={19} />
+      ) : (
+        <Moon size={19} />
+      )}
+    </button>
+  );
+
   return (
-    <nav className="h-16 w-full flex items-center justify-between px-8">
-      <div className="flex items-center gap-10">
+    <nav className="relative w-full border-b border-(--border-color) bg-(--bg-color) px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between">
         <h1
           onClick={() => navigate("/")}
-          className="font-bold text-2xl cursor-pointer"
+          className="cursor-pointer text-xl font-bold tracking-tight text-(--text-color) sm:text-2xl"
         >
           EaseUi
         </h1>
 
-        <div className="hidden sm:flex items-center bg-transparent rounded-md px-3 py-1.5 shadow-xs shadow-gray-300 border border-gray-200">
-          <Search size={18} className="text-gray-500" />
-          <input
-            type="text"
-            placeholder="Search components"
-            className="ml-2 bg-transparent outline-none text-sm text-gray-700 placeholder-gray-400"
-          />
+        <div className="absolute left-1/2 hidden w-[min(36vw,24rem)] -translate-x-1/2 md:block">
+          {searchBar}
         </div>
+
+        <div className="hidden items-center gap-6 md:flex">
+          <ul className="flex items-center gap-5 text-sm text-(--muted-text-color)">
+            <li
+              onClick={handleComponentsNavigation}
+              className="cursor-pointer transition-colors hover:text-(--text-color)"
+            >
+              Components
+            </li>
+            <li className="cursor-pointer transition-colors hover:text-(--text-color)">About</li>
+            <li className="cursor-pointer transition-colors hover:text-(--text-color)">Templates</li>
+          </ul>
+          {themeButton}
+        </div>
+
+        <button
+          type="button"
+          aria-label={isMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+          aria-expanded={isMenuOpen}
+          onClick={() => setIsMenuOpen((isOpen) => !isOpen)}
+          className="flex h-9 w-9 items-center justify-center rounded-lg text-(--muted-text-color) transition-colors hover:bg-(--card-bg) hover:text-(--text-color) md:hidden"
+        >
+          {isMenuOpen ? <X size={21} /> : <Menu size={21} />}
+        </button>
       </div>
 
-      <ul className="hidden md:flex items-center gap-6 text-gray-500">
-        <li
-          onClick={() => navigate("components/button")}
-          className="cursor-pointer hover:text-black"
-        >
-          Components
-        </li>
-        <li className="cursor-pointer hover:text-black">About</li>
-        <li className="cursor-pointer hover:text-black">Templates</li>
-        {mode === "dark" && (
-          <li
-            className="cursor-pointer p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800"
-            onClick={() => dispatch(toggleTheme())}
-          >
-            <Sun size={20} className="text-yellow-400" />
-          </li>
-        )}
-        {mode === "light" && (
-          <li
-            className="cursor-pointer p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800"
-            onClick={() => dispatch(toggleTheme())}
-          >
-            <Moon size={20} className="text-gray-600 dark:text-gray-400" />
-          </li>
-        )}
-      </ul>
-
-      {/* Mobile Hamburger */}
-      <button className="md:hidden text-gray-700">☰</button>
+      <div
+        className={`grid overflow-hidden transition-[grid-template-rows,opacity] duration-200 md:hidden ${
+          isMenuOpen ? "grid-rows-[1fr] pb-4 opacity-100" : "grid-rows-[0fr] opacity-0"
+        }`}
+      >
+        <div className="min-h-0 space-y-4">
+          {searchBar}
+          <ul className="space-y-1 text-sm text-(--muted-text-color)">
+            <li
+              onClick={handleComponentsNavigation}
+              className="cursor-pointer rounded-lg px-3 py-2.5 transition-colors hover:bg-(--card-bg) hover:text-(--text-color)"
+            >
+              Components
+            </li>
+            <li className="cursor-pointer rounded-lg px-3 py-2.5 transition-colors hover:bg-(--card-bg) hover:text-(--text-color)">About</li>
+            <li className="cursor-pointer rounded-lg px-3 py-2.5 transition-colors hover:bg-(--card-bg) hover:text-(--text-color)">Templates</li>
+          </ul>
+          <div className="flex justify-end border-t border-(--border-color) pt-3">
+            {themeButton}
+          </div>
+        </div>
+      </div>
     </nav>
   );
 };
